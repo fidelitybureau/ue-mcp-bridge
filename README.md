@@ -59,6 +59,34 @@ python epic_mcp_bridge.py py "import unreal; print(unreal.SystemLibrary.get_engi
 python epic_mcp_bridge.py soak --calls 200
 ```
 
+## Prior art & related work
+
+We swept for prior findings before claiming anything (forums, GitHub issues/PRs/forks,
+community analyses). Where credit is due:
+
+- **[Anlag](https://forums.unrealengine.com/t/5-8-experimental-modelcontextprotocol-mcp-server-instantly-drops-connections/2729488)**
+  published the first public reports of the symptom (Epic forums,
+  [2729488](https://forums.unrealengine.com/t/5-8-experimental-modelcontextprotocol-mcp-server-instantly-drops-connections/2729488)
+  and [2729403](https://forums.unrealengine.com/t/testing-experimental-ue-5-8-mcp-server-with-local-llms-qwen-coder-and-claude-desktop-connection-closed-issue/2729403),
+  June 2026) — weeks before we hit it, and with no reply at the time. If you found this
+  repo because of those threads, Anlag's reports are why we knew we weren't alone.
+- **[vladSirin](https://github.com/ChiR24/Unreal_mcp/pull/491)** root-caused and fixed a
+  *related but distinct* SSE keepalive bug in ChiR24's third-party `Unreal_mcp` plugin
+  (game-thread-bound keepalives dying during editor freezes —
+  [#488](https://github.com/ChiR24/Unreal_mcp/issues/488) /
+  [#491](https://github.com/ChiR24/Unreal_mcp/pull/491)). Different codebase, symptom,
+  and mechanism than the engine-level flush floor documented here, but it's good
+  adjacent reading and predates our work.
+- To our knowledge, the root cause (the `FHttpServerModule` additional-write flush /
+  `ConnectionKeepAliveTimeout` mechanism), the constant ~14.7s per-call signature, and
+  the plugin-side fix are first published here. A measure of how subtle the defect is:
+  at least two prior community analyses documented this exact response path — including
+  the `MultipleWriteStream | HasAdditionalWrites` flags — and reasonably concluded it
+  was correct and efficient. It *looks* correct; the stall lives one module lower.
+
+Corrections to this section are welcome and will be applied promptly — if you found or
+fixed any part of this before us, file an issue and we'll credit you here.
+
 ## Why we're publishing
 
 Epic has said UE6 is being developed with MCP as one of its three major initiatives.

@@ -81,6 +81,17 @@ error, next call fine), the client process killed mid-call (editor unaffected), 
 editor killed mid-call (client got a clean connection error in 3.3 s). The structured
 result envelopes with real tracebacks are a genuine step up over log-scraping.
 
+## Prior art
+
+First public symptom reports: Anlag, Epic forums threads 2729488 / 2729403 (June 2026,
+unanswered at time of writing). Related but distinct: vladSirin's fix for a
+game-thread-bound SSE keepalive stall in ChiR24's third-party `Unreal_mcp` plugin
+(ChiR24/Unreal_mcp #488/#491) — different codebase and mechanism (their plugin's
+30s notification keepalive dying during editor freezes, fixed with a dedicated thread)
+from the engine-level `FHttpServerModule` flush floor documented here. To our knowledge
+this document is the first publication of the root cause, the ~14.7s signature, and a
+plugin-side fix.
+
 ---
 *Measurements from our production evaluation, 2026-07-04. Methodology scripts are in
 `probes/`. Corrections welcome — file an issue.*
